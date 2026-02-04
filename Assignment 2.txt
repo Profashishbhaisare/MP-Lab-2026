@@ -1,0 +1,56 @@
+section .data
+    msg1 db "Enter a string: ", 10
+    len1 equ $ - msg1
+
+    msg2 db "Length of the string is: "
+    len2 equ $ - msg2
+
+section .bss
+    str resb 100
+    count resb 1
+
+section .text
+    global _start
+
+_start:
+    ; Display message "Enter a string"
+    mov rax, 1          ; sys_write
+    mov rdi, 1          ; stdout
+    mov rsi, msg1
+    mov rdx, len1
+    syscall
+
+    ; Read string
+    mov rax, 0          ; sys_read
+    mov rdi, 0          ; stdin
+    mov rsi, str
+    mov rdx, 100
+    syscall
+
+    ; rax contains number of bytes read
+    dec rax             ; remove newline character
+    mov [count], al
+
+    ; Display message "Length of the string is"
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, msg2
+    mov rdx, len2
+    syscall
+
+    ; Convert length to ASCII
+    mov al, [count]
+    add al, '0'
+    mov [count], al
+
+    ; Display length
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, count
+    mov rdx, 1
+    syscall
+
+    ; Exit
+    mov rax, 60         ; sys_exit
+    xor rdi, rdi
+    syscall
